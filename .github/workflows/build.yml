@@ -35,7 +35,7 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v3
       with:
-        gradle-version: 8.2
+        gradle-version: 8.9  # <--- Ini udah aku ganti ke 8.9
 
     - name: Build Debug APK
       run: gradle wrapper && ./gradlew assembleDebug
