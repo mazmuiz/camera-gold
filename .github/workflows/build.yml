@@ -1,0 +1,50 @@
+name: Unzip and Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Unzip and Move Files to Root
+      run: |
+        # Ganti 'camera-glass.zip' dengan nama file zip lu
+        unzip camera-glass.zip -d temp_extract
+        
+        # Logika buat mindahin isi folder ke root (anti folder bersarang)
+        if [ $(ls -A temp_extract | wc -l) -eq 1 ] && [ -d temp_extract/*/ ]; then
+          mv temp_extract/*/* .
+        else
+          mv temp_extract/* .
+        fi
+        
+        # Hapus folder sementara dan file zip asli biar bersih
+        rm -rf temp_extract
+        rm -f camera-glass.zip
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v3
+      with:
+        gradle-version: 8.2
+
+    - name: Build Debug APK
+      run: gradle wrapper && ./gradlew assembleDebug
+
+    - name: Upload APK Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: CameraGlass-APK
+        path: app/build/outputs/apk/debug/app-debug.apk
