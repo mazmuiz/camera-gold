@@ -15,23 +15,17 @@ jobs:
 
     - name: Unzip and Move Files to Root
       run: |
-        # Fail early with a clear message if zip not found
         if [ ! -f LiquidCam.zip ]; then
           echo "ERROR: LiquidCam.zip not found in repo root."
-          echo "Upload LiquidCam.zip to the root of your repo and push again."
           exit 1
         fi
-
         unzip LiquidCam.zip -d temp_extract
-
-        # Handle nested folder (e.g. LiquidCam/app/... inside the zip)
-        INNER=$(ls temp_extract)
+        INNER=$(ls temp_extract | head -1)
         if [ -d "temp_extract/$INNER" ]; then
           mv temp_extract/$INNER/* .
         else
           mv temp_extract/* .
         fi
-
         rm -rf temp_extract LiquidCam.zip
 
     - name: Set up JDK 17
@@ -43,11 +37,13 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v3
 
-    - name: Make gradlew executable
-      run: chmod +x ./gradlew
+    - name: Generate Gradle Wrapper
+      run: |
+        gradle wrapper --gradle-version 8.7
+        chmod +x ./gradlew
 
     - name: Build Debug APK
-      run: ./gradlew assembleDebug --no-daemon
+      run: ./gradlew assembleDebug --no-daemon --stacktrace
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
